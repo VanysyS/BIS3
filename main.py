@@ -314,7 +314,7 @@ def rsa_encrypt_file_blocks(in_path: str, out_path: str, public_key: tuple[int, 
             chunk = chunk + b"\x00" * (k_in - len(chunk))
 
         m = int.from_bytes(chunk, "big")
-        c = pow(m, e, n)
+        c = fast_mod_exp_int(m, e, n)
         out_buffer.extend(c.to_bytes(k_out, "big"))
 
     with open(out_path, "wb") as f:
@@ -341,7 +341,7 @@ def rsa_decrypt_file_blocks(in_path: str, out_path: str, private_key: tuple[int,
     for i in range(0, len(ciphertext), k_out):
         c_bytes = ciphertext[i:i + k_out]
         c = int.from_bytes(c_bytes, "big")
-        m = pow(c, d, n)
+        m = fast_mod_exp_int(c, d, n)
         decrypted_bytes.extend(m.to_bytes(k_in, "big"))
 
     # Відрізаємо зайві нулі останнього блока за збереженою довжиною
